@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ÔN TẬP HÓA HỌC 11</title>
+    <style>
+        body { background-color: #e3f2fd; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        #app { width: 100%; max-width: 850px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header-3d { text-align: center; background: #4CAF50; color: #ffeb3b; padding: 20px; border: 6px outset #4CAF50; border-radius: 15px; margin-bottom: 10px; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+        .header-3d h1 { margin: 0; font-size: 24px; text-transform: uppercase; text-shadow: 3px 3px 3px #000; letter-spacing: 1px; }
+        .sub-header { text-align: center; color: #1565c0; font-size: 20px; font-weight: bold; margin-bottom: 30px; }
+        .chem { white-space: nowrap; display: inline-block; letter-spacing: normal; word-spacing: normal; text-indent: 0; text-align: left; font-variant-ligatures: none; }
+        .reaction { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; padding: 0 8px; }
+        .reaction-cond { font-size: 0.75em; margin-bottom: -5px; }
+        .reaction-arrow { font-size: 22px; line-height: 1; }
+        .info-group { margin-bottom: 20px; }
+        .info-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
+        .info-group input { width: 100%; padding: 12px; border: 2px solid #bbdefb; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .btn { background: #1976d2; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; margin-top: 15px; }
+        .btn:hover { background: #1565c0; }
+        .btn:disabled { background: #cfd8dc; cursor: not-allowed; }
+        .question-box { border-top: 2px solid #eee; margin-top: 20px; padding-top: 20px; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .options-list { list-style: none; padding: 0; margin: 20px 0; }
+        .option-item { margin-bottom: 12px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; }
+        .option-item:hover { background: #f5f5f5; }
+        .option-item input { margin-right: 15px; transform: scale(1.2); }
+        .tf-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .tf-table th, .tf-table td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        .tf-table td:first-child { text-align: left; }
+        .short-input { width: 150px; padding: 10px; border: 2px solid #90caf9; border-radius: 4px; font-size: 16px; text-align: center; }
+        .drag-pool { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; padding: 15px; background: #f1f8e9; border: 1px dashed #8bc34a; border-radius: 8px; min-height: 40px; }
+        .draggable { padding: 8px 16px; background: #fff176; border: 1px solid #fbc02d; border-radius: 4px; cursor: grab; font-weight: bold; user-select: none; }
+        .drop-zone { min-width: 120px; height: 30px; border-bottom: 2px solid #333; display: inline-block; vertical-align: bottom; text-align: center; background: #fafafa; margin: 0 5px; font-weight: bold; color: #d32f2f; }
+        .drop-zone.filled { color: #1976d2; }
+        .result-screen { padding: 20px; border: 3px solid #4CAF50; border-radius: 12px; background: #fff; }
+        .correct-txt { color: #2e7d32; font-weight: bold; }
+        .wrong-txt { color: #c62828; font-weight: bold; }
+        .correction { color: #1565c0; font-style: italic; margin-left: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div class="header-3d">
+        <h1>ĐỀ ÔN TẬP KIỂM TRA GIỮA HỌC KÌ 2 - HÓA HỌC 11</h1>
+    </div>
+    <div class="sub-header">Thầy Lê Nguyễn Cường</div>
+
+    <div id="setup-view">
+        <div class="info-group">
+            <label>Họ và Tên:</label>
+            <input type="text" id="studentName" placeholder="Nhập đầy đủ họ tên">
+        </div>
+        <div class="info-group">
+            <label>Lớp:</label>
+            <input type="text" id="studentClass" placeholder="Ví dụ: 11A1">
+        </div>
+        <button class="btn" id="btnStart" disabled>Làm bài</button>
+    </div>
+
+    <div id="quiz-view" class="hidden">
+        <div id="question-content"></div>
+        <div id="nav-content"></div>
+    </div>
+
+    <div id="result-view" class="hidden">
+        <div class="result-screen">
+            <h2 style="color: #2e7d32; text-align: center;">KẾT QUẢ BÀI LÀM</h2>
+            <div id="stat-summary" style="font-size: 18px; line-height: 1.8;"></div>
+            <div id="save-msg" style="margin-top: 15px; font-weight: bold; text-align: center;"></div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                <button class="btn" onclick="toggleReview()">Xem lại kết quả</button>
+                <button class="btn" onclick="location.reload()">Làm lại bài</button>
+            </div>
+        </div>
+        <div id="review-content" class="hidden" style="margin-top: 30px;"></div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyy2hnPq9ktKH7rcZJ3Kl9cANK4w6gkJ1v1us52Ep6Twpk35dzvpLaZZq4lcDCtc3ONFQ/exec"; // Replace with real URL
+    const Q_BANK = [
+        { type: 'P1', q: 'Công thức thu gọn nào sau đây tương ứng với công thức phân tử <span class="chem">C<sub>3</sub>H<sub>4</sub>O<sub>2</sub></span>?', options: [{id:'A', text:'<span class="chem">CH<sub>3</sub>COOCH<sub>3</sub></span>'}, {id:'B', text:'<span class="chem">CH<sub>2</sub>=CHCOOH</span>'}, {id:'C', text:'<span class="chem">HCOOCH<sub>2</sub>CH<sub>3</sub></span>'}, {id:'D', text:'<span class="chem">CH&equiv;CCOOH</span>'}], correct: 'B' },
+        { type: 'P1', q: 'Hiện tượng các chất có cấu tạo và tính chất hoá học tương tự nhau, phân tử hơn kém nhau một hay nhiều nhóm methylene (<span class="chem">-CH<sub>2</sub>-</span>) được gọi là hiện tượng', options: [{id:'A', text:'đồng phân'}, {id:'B', text:'đồng vị'}, {id:'C', text:'đồng đẳng'}, {id:'D', text:'đồng khối'}], correct: 'C' },
+        { type: 'P1', q: 'Kết luận nào sau đây là đúng?', options: [{id:'A', text:'Các nguyên tử trong phân tử hợp chất hữu cơ liên kết với nhau không theo một thứ tự nhất định.'}, {id:'B', text:'Các chất có thành phần phân tử hơn kém nhau một hay nhiều nhóm <span class="chem">-CH<sub>2</sub></span>, do đó tính chất hóa học khác nhau hợp thành một dãy đồng đẳng.'}, {id:'C', text:'Các chất có cùng công thức phân tử nhưng khác nhau về công thức cấu tạo được gọi là các chất đồng đẳng của nhau.'}, {id:'D', text:'Các chất khác nhau có cùng công thức phân tử được gọi là các chất đồng phân của nhau.'}], correct: 'D' },
+        { type: 'P1', q: 'Phát biểu không chính xác là', options: [{id:'A', text:'Các chất có cùng công thức phân tử nhưng khác nhau về công thức cấu tạo là đồng phân của nhau.'}, {id:'B', text:'Các chất có cùng khối lượng phân tử là đồng phân của nhau.'}, {id:'C', text:'Các chất là đồng phân của nhau thì có cùng công thức phân tử.'}, {id:'D', text:'Đồng đẳng là các chất có tính chất hóa học tương tự nhau, phân tử hơn kém nhau một hay nhiều nhóm <span class="chem">-CH<sub>2</sub></span>.'}], correct: 'B' },
+        { type: 'P1', q: 'Cặp chất nào sau đây là đồng đẳng của nhau?', options: [{id:'A', text:'<span class="chem">CH<sub>3</sub>OH</span>, <span class="chem">CH<sub>3</sub>OCH<sub>3</sub></span>'}, {id:'B', text:'<span class="chem">CH<sub>3</sub>OCH<sub>3</sub></span>, <span class="chem">CH<sub>3</sub>CHO</span>'}, {id:'C', text:'<span class="chem">HCHO</span>, <span class="chem">CH<sub>3</sub>CHO</span>'}, {id:'D', text:'<span class="chem">CH<sub>3</sub>CH<sub>2</sub>OH</span>, <span class="chem">C<sub>3</sub>H<sub>5</sub>(OH)<sub>3</sub></span>'}], correct: 'C' },
+        { type: 'P1', q: 'Công thức cấu tạo nào dưới đây là đồng phân của <span class="chem">CH<sub>3</sub>CH<sub>2</sub>COOH</span>?', options: [{id:'A', text:'<span class="chem">CH<sub>2</sub>=CHCOOCH<sub>3</sub></span>'}, {id:'B', text:'<span class="chem">HOCH<sub>2</sub>CH<sub>2</sub>CHO</span>'}, {id:'C', text:'<span class="chem">CH<sub>3</sub>COOCH=CH<sub>2</sub></span>'}, {id:'D', text:'<span class="chem">CH<sub>3</sub>CH<sub>2</sub>COCH<sub>3</sub></span>'}], correct: 'B' },
+        { type: 'P1', q: 'Trong những cặp chất sau đây, cặp gồm các chất là đồng phân của nhau ?', options: [{id:'A', text:'<span class="chem">C<sub>4</sub>H<sub>10</sub></span>, <span class="chem">C<sub>6</sub>H<sub>6</sub></span>'}, {id:'B', text:'<span class="chem">CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH</span>, <span class="chem">C<sub>2</sub>H<sub>5</sub>OH</span>'}, {id:'C', text:'<span class="chem">CH<sub>3</sub>OCH<sub>3</sub></span>, <span class="chem">CH<sub>3</sub>CHO</span>'}, {id:'D', text:'<span class="chem">C<sub>2</sub>H<sub>5</sub>OH</span>, <span class="chem">CH<sub>3</sub>OCH<sub>3</sub></span>'}], correct: 'D' },
+        { type: 'P1', q: 'Có các chất sau: ethane (1), propane (2), butane (3), isobutane (4). Dãy gồm các chất có nhiệt độ sôi tăng dần là', options: [{id:'A', text:'3, 4, 2, 1'}, {id:'B', text:'1, 2, 4, 3'}, {id:'C', text:'3, 4, 1, 2'}, {id:'D', text:'1, 2, 3, 4'}], correct: 'B' },
+        { type: 'P1', q: 'Cracking theo phương trình hóa học sau: <span class="chem">CH<sub>3</sub>-[CH<sub>2</sub>]<sub>9</sub>-CH<sub>3</sub></span> <div class="reaction"><span class="reaction-cond">t&deg;, xt</span><span class="reaction-arrow">&rarr;</span></div> <span class="chem">CH<sub>3</sub>-[CH<sub>2</sub>]<sub>3</sub>-CH<sub>3</sub></span> + Y. Công thức phân tử Y là', options: [{id:'A', text:'<span class="chem">C<sub>6</sub>H<sub>14</sub></span>'}, {id:'B', text:'<span class="chem">C<sub>4</sub>H<sub>10</sub></span>'}, {id:'C', text:'<span class="chem">C<sub>5</sub>H<sub>10</sub></span>'}, {id:'D', text:'<span class="chem">C<sub>6</sub>H<sub>12</sub></span>'}], correct: 'D' },
+        { type: 'P1', q: 'Phương pháp nào sau đây có thể được thực hiện để góp phần hạn chế ô nhiễm môi trường do các phương tiện giao thông gây ra?', options: [{id:'A', text:'Không sử dụng phương tiện giao thông.'}, {id:'B', text:'Cấm các phương tiện giao thông tại các đô thị.'}, {id:'C', text:'Sử dụng phương tiện chạy bằng điện hoặc nhiên liệu xanh.'}, {id:'D', text:'Sử dụng các phương tiện chạy bằng than đá'}], correct: 'C' },
+        { type: 'P1', q: 'Alkane là những hydrocarbon no, mạch hở, có công thức chung là', options: [{id:'A', text:'<span class="chem">C<sub>n</sub>H<sub>2n</sub></span> (n &ge; 2).'}, {id:'B', text:'<span class="chem">C<sub>n</sub>H<sub>2n-2</sub></span> (n &ge; 2).'}, {id:'C', text:'<span class="chem">C<sub>n</sub>H<sub>2n+2</sub></span> (n &ge; 1).'}, {id:'D', text:'<span class="chem">C<sub>n</sub>H<sub>2n-6</sub></span> (n &ge; 6).'}], correct: 'C' },
+        { type: 'P1', q: 'Đặc điểm nào sau đây là của hydrocarbon no?', options: [{id:'A', text:'Chỉ có liên kết đôi.'}, {id:'B', text:'Chỉ có liên kết đơn.'}, {id:'C', text:'Có ít nhất một vòng no.'}, {id:'D', text:'Có ít nhất một liên kết đôi.'}], correct: 'B' },
+        { type: 'P1', q: 'Trong công nghiệp, các alkane được điều chế từ nguồn nào sau đây?', options: [{id:'A', text:'Sodium acetate.'}, {id:'B', text:'Dầu mỏ và khí dầu mỏ.'}, {id:'C', text:'Aluminium carbide (<span class="chem">Al<sub>4</sub>C<sub>3</sub></span>).'}, {id:'D', text:'Khí biogas.'}], correct: 'B' },
+        { type: 'P1', q: 'Biogas là một loại khí sinh học, được sản xuất bằng cách ủ kín các chất thải hữu cơ trong chăn nuôi, sinh hoạt. Thành phần chính của biogas là', options: [{id:'A', text:'<span class="chem">N<sub>2</sub></span>.'}, {id:'B', text:'<span class="chem">CO<sub>2</sub></span>.'}, {id:'C', text:'<span class="chem">CH<sub>4</sub></span>.'}, {id:'D', text:'<span class="chem">NH<sub>3</sub></span>'}], correct: 'C' },
+        { type: 'P1', q: 'Pentane là tên theo danh pháp thay thế của', options: [{id:'A', text:'<span class="chem">CH<sub>3</sub>[CH<sub>2</sub>]<sub>2</sub>CH<sub>3</sub></span>.'}, {id:'B', text:'<span class="chem">CH<sub>3</sub>[CH<sub>2</sub>]<sub>3</sub>CH<sub>3</sub></span>.'}, {id:'C', text:'<span class="chem">CH<sub>3</sub>[CH<sub>2</sub>]<sub>4</sub>CH<sub>3</sub></span>'}, {id:'D', text:'<span class="chem">CH<sub>3</sub>[CH<sub>2</sub>]<sub>5</sub>CH<sub>3</sub></span>.'}], correct: 'B' },
+        { type: 'P1', q: 'Phát biểu nào sau đây không đúng?', options: [{id:'A', text:'Ở điều kiện thường, các alkane từ <span class="chem">C<sub>1</sub></span> đến <span class="chem">C<sub>4</sub></span> ở trạng thái khí, từ <span class="chem">C<sub>5</sub></span> trở lên (trừ neopentane) ở trạng thái lỏng hoặc rắn.'}, {id:'B', text:'Nhiệt độ nóng chảy, nhiệt độ sôi và khối lượng riêng của alkane nói chung đều giảm theo chiều tăng số nguyên tử cacbon trong phân tử.'}, {id:'C', text:'Alkane không tan trong nước nhưng tan trong dung môi không phân cực như dầu, mỡ.'}, {id:'D', text:'Alkane đều là những chất không màu.'}], correct: 'B' },
+        { type: 'P2', q: 'Lựa chọn phát biểu đúng- sai cho các phát biểu sau:', items: [{id:'a', text:'Trong phân tử alkane chỉ chứa các liên kết &sigma; bền vững.', ans: 'Đúng'}, {id:'b', text:'Các phân tử alkane hầu như không phân cực.', ans: 'Đúng'}, {id:'c', text:'Ở điều kiện thường các alkane tương đối trơ về mặt hoá học.', ans: 'Đúng'}, {id:'d', text:'Trong phân tử methane, bốn liên kết <span class="chem">C-H</span> hướng về bốn đỉnh của một hình vuông.', ans: 'Sai'}] },
+        { type: 'P2', q: 'Lựa chọn phát biểu đúng- sai cho các phát biểu sau:', items: [{id:'a', text:'Trong phản ứng đốt cháy <span class="chem">CH<sub>4</sub></span>, thu được số mol <span class="chem">CO<sub>2</sub></span> nhiều hơn số mol <span class="chem">H<sub>2</sub>O</span>.', ans: 'Sai'}, {id:'b', text:'Các phản ứng cháy của alkane tỏa nhiều nhiệt nên alkane được sử dụng làm nhiên liệu trong công nghiệp và đời sống.', ans: 'Đúng'}, {id:'c', text:'Ở các trạm xăng, dầu thường có biển báo cấm lửa và cấm dùng điện thoại nhằm phòng chống cháy, nổ.', ans: 'Đúng'}, {id:'d', text:'Khi chiết và vận chuyển gas, người ta thường thực hiện ở nhiệt độ thấp và tránh ánh sáng mặt trời.', ans: 'Đúng'}] },
+        { type: 'P3', q: 'Số đồng phân alkene của <span class="chem">C<sub>4</sub>H<sub>8</sub></span> là bao nhiêu (kể cả đồng phân cis- và trans)?', correct: '4' },
+        { type: 'P3', q: 'Có bao nhiêu chất có đồng phân cis-trans trong số các chất sau: <span class="chem">CH<sub>3</sub>CH=CH<sub>2</sub></span>, <span class="chem">CH<sub>3</sub>CH=CHCH<sub>3</sub></span>, <span class="chem">CH<sub>3</sub>CH=C(CH<sub>3</sub>)<sub>2</sub></span>, <span class="chem">CH<sub>3</sub>CH=CHCH<sub>2</sub>CH<sub>3</sub></span>.', correct: '2' },
+        { type: 'P3', q: 'Ứng với các công thức <span class="chem">C<sub>8</sub>H<sub>10</sub></span> có bao nhiêu đồng phân hydrocarbon thơm?', correct: '4' },
+        { type: 'P3', q: 'Một alkene X có 6 nguyên tử C, vậy trong phân tử alkene X có bao nhiêu nguyên tử H?', correct: '12' },
+        { type: 'P4', q: 'Kéo thả số/từ/cụm từ thích hợp vào chỗ trống:', slots: [
+            { text: 'Cho phản ứng reforming: X &rarr; <span class="chem">(CH<sub>3</sub>)<sub>2</sub>CH-CH<sub>2</sub>-CH<sub>2</sub>-CH<sub>3</sub></span>. Chất (X) là (1)', correct: 'hexane' },
+            { text: 'Trong phản ứng đốt cháy hydrocarbon, thu được <span class="chem">CO<sub>2</sub></span> và (2)', correct: '<span class="chem">H<sub>2</sub>O</span>' }
+        ]},
+        { type: 'P4', q: 'Kéo thả số/từ/cụm từ thích hợp vào chỗ trống:', slots: [
+            { text: 'Để phân biệt hai chất lỏng riêng biệt toluene, styrene chứa trong hai ống nghiệm. Người ta cho dung dịch bromine vào hai ống nghiệm, ống làm mất màu dung dịch bromine là (3)', correct: 'styrene' },
+            { text: 'Dẫn khí (4) vào dung dịch <span class="chem">AgNO<sub>3</sub>/NH<sub>3</sub></span> thấy có hiện tượng kết tủa màu vàng.', correct: 'acetylene' }
+        ]}
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    const tongSoCau = 24;
+
+    const studentNameInput = document.getElementById('studentName');
+    const studentClassInput = document.getElementById('studentClass');
+    const btnStart = document.getElementById('btnStart');
+
+    function checkInputs() {
+        btnStart.disabled = !(studentNameInput.value.trim() && studentClassInput.value.trim());
+    }
+    studentNameInput.addEventListener('input', checkInputs);
+    studentClassInput.addEventListener('input', checkInputs);
+
+    btnStart.onclick = () => {
+        document.getElementById('setup-view').classList.add('hidden');
+        document.getElementById('quiz-view').classList.remove('hidden');
+        initQuiz();
+    };
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initQuiz() {
+        currentQuestions = shuffle(JSON.parse(JSON.stringify(Q_BANK)));
+        currentQuestions.forEach(q => {
+            if (q.type === 'P1') shuffle(q.options);
+            if (q.type === 'P2') shuffle(q.items);
+        });
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = currentQuestions[currentIndex];
+        const container = document.getElementById('question-content');
+        const nav = document.getElementById('nav-content');
+        nav.innerHTML = '';
+        
+        let html = `<div class="question-box"><h3>Câu ${currentIndex + 1}: ${q.q}</h3>`;
+
+        if (q.type === 'P1') {
+            html += `<ul class="options-list">`;
+            q.options.forEach(opt => {
+                html += `<li class="option-item" onclick="selectP1('${opt.id}')">
+                    <input type="radio" name="q${currentIndex}" value="${opt.id}" ${userAnswers[currentIndex] === opt.id ? 'checked' : ''}>
+                    ${opt.id}. ${opt.text}
+                </li>`;
+            });
+            html += `</ul>`;
+        } else if (q.type === 'P2') {
+            html += `<table class="tf-table"><tr><th>Phát biểu</th><th>Đúng</th><th>Sai</th></tr>`;
+            q.items.forEach((item, i) => {
+                const saved = userAnswers[currentIndex] || {};
+                html += `<tr><td>${item.text}</td>
+                    <td><input type="radio" name="q${currentIndex}_${i}" value="Đúng" onchange="selectP2(${i}, 'Đúng')" ${saved[i] === 'Đúng' ? 'checked' : ''}></td>
+                    <td><input type="radio" name="q${currentIndex}_${i}" value="Sai" onchange="selectP2(${i}, 'Sai')" ${saved[i] === 'Sai' ? 'checked' : ''}></td>
+                </tr>`;
+            });
+            html += `</table>`;
+        } else if (q.type === 'P3') {
+            html += `<div style="margin: 20px 0;"><input type="text" class="short-input" placeholder="..." value="${userAnswers[currentIndex] || ''}" oninput="selectP3(this.value)"></div>`;
+        } else if (q.type === 'P4') {
+            const pool = shuffle(q.slots.map(s => s.correct));
+            html += `<div class="drag-pool">`;
+            pool.forEach((val, i) => html += `<div class="draggable" draggable="true" ondragstart="drag(event)" id="drag_${currentIndex}_${i}">${val}</div>`);
+            html += `</div>`;
+            q.slots.forEach((s, i) => {
+                const saved = (userAnswers[currentIndex] || [])[i];
+                html += `<p>${s.text} <span class="drop-zone ${saved ? 'filled' : ''}" ondrop="drop(event, ${i})" ondragover="allowDrop(event)">${saved || ''}</span></p>`;
+            });
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+        updateNav();
+    }
+
+    window.selectP1 = (val) => {
+        userAnswers[currentIndex] = val;
+        const radios = document.getElementsByName(`q${currentIndex}`);
+        radios.forEach(r => r.checked = (r.value === val));
+        updateNav();
+    };
+
+    window.selectP2 = (idx, val) => {
+        if (!userAnswers[currentIndex]) userAnswers[currentIndex] = {};
+        userAnswers[currentIndex][idx] = val;
+        if (Object.keys(userAnswers[currentIndex]).length === 4) updateNav();
+    };
+
+    window.selectP3 = (val) => {
+        userAnswers[currentIndex] = val.trim();
+        if (userAnswers[currentIndex]) updateNav();
+    };
+
+    window.allowDrop = (e) => e.preventDefault();
+    window.drag = (e) => e.dataTransfer.setData("text", e.target.id);
+    window.drop = (e, slotIdx) => {
+        e.preventDefault();
+        const data = e.dataTransfer.getData("text");
+        const val = document.getElementById(data).innerHTML;
+        if (!userAnswers[currentIndex]) userAnswers[currentIndex] = [];
+        userAnswers[currentIndex][slotIdx] = val;
+        e.target.innerHTML = val;
+        e.target.classList.add('filled');
+        if (userAnswers[currentIndex].filter(x => x).length === 2) updateNav();
+    };
+
+    function updateNav() {
+        const nav = document.getElementById('nav-content');
+        nav.innerHTML = '';
+        if (currentIndex < tongSoCau - 1) {
+            if (isAnswered(currentIndex)) {
+                const b = document.createElement('button');
+                b.className = 'btn';
+                b.innerText = 'Câu tiếp theo';
+                b.onclick = () => { currentIndex++; showQuestion(); };
+                nav.appendChild(b);
+            }
+        } else {
+            if (isAnswered(currentIndex)) {
+                const b = document.createElement('button');
+                b.className = 'btn';
+                b.style.background = '#e65100';
+                b.innerText = 'Nộp bài';
+                b.onclick = submitQuiz;
+                nav.appendChild(b);
+            }
+        }
+    }
+
+    function isAnswered(idx) {
+        const q = currentQuestions[idx];
+        const ans = userAnswers[idx];
+        if (!ans) return false;
+        if (q.type === 'P1') return !!ans;
+        if (q.type === 'P2') return Object.keys(ans).length === 4;
+        if (q.type === 'P3') return ans.length > 0;
+        if (q.type === 'P4') return ans.filter(x => x).length === 2;
+        return false;
+    }
+
+    function submitQuiz() {
+        let soDung = 0;
+        let soChuaLam = 0;
+        let totalPoints = 0;
+
+        currentQuestions.forEach((q, idx) => {
+            const ans = userAnswers[idx];
+            if (!ans) { soChuaLam++; return; }
+
+            if (q.type === 'P1') {
+                if (ans === q.correct) { soDung++; totalPoints += 0.25; }
+            } else if (q.type === 'P2') {
+                if (Object.keys(ans).length < 4) { soChuaLam++; }
+                else {
+                    let countCorrect = 0;
+                    q.items.forEach((item, i) => { if (ans[i] === item.ans) countCorrect++; });
+                    totalPoints += (countCorrect * 0.25);
+                    if (countCorrect === 4) soDung++;
+                }
+            } else if (q.type === 'P3') {
+                if (ans.replace(',', '.') === q.correct) { soDung++; totalPoints += 0.5; }
+            } else if (q.type === 'P4') {
+                if ((ans || []).filter(x => x).length < 2) { soChuaLam++; }
+                else {
+                    let countCorrect = 0;
+                    q.slots.forEach((s, i) => { if (ans[i] === s.correct) countCorrect++; });
+                    totalPoints += (countCorrect * 0.5);
+                    if (countCorrect === 2) soDung++;
+                }
+            }
+        });
+
+        const soSai = tongSoCau - soDung - soChuaLam;
+        const finalScore = Math.round(totalPoints * 100) / 100;
+
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('result-view').classList.remove('hidden');
+
+        document.getElementById('stat-summary').innerHTML = `
+            Học sinh: <b>${studentNameInput.value}</b> - Lớp: <b>${studentClassInput.value}</b><br>
+            Điểm số: <b style="font-size: 24px; color: #d32f2f;">${finalScore} / 10</b><br>
+            Số câu đúng tuyệt đối: ${soDung}<br>
+            Số câu sai/chưa đạt tuyệt đối: ${soSai}<br>
+            Số câu chưa làm: ${soChuaLam}
+        `;
+
+        saveData(finalScore, soDung, soSai, soChuaLam);
+    }
+
+    function saveData(score, dung, sai, chua) {
+        const data = {
+            hoTen: studentNameInput.value,
+            lop: studentClassInput.value,
+            diem: score,
+            soDung: dung,
+            soSai: sai,
+            soChuaLam: chua,
+            tongSoCau: tongSoCau
+        };
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(data)
+        }).then(() => {
+            document.getElementById('save-msg').innerHTML = "✅ Đã lưu kết quả thành công!";
+        }).catch(() => {
+            document.getElementById('save-msg').innerHTML = "❌ Lỗi kết nối Internet khi lưu.";
+        });
+    }
+
+    window.toggleReview = () => {
+        const area = document.getElementById('review-content');
+        if (!area.classList.contains('hidden')) { area.classList.add('hidden'); return; }
+        area.classList.remove('hidden');
+        let html = '<h3>CHI TIẾT BÀI LÀM</h3>';
+        currentQuestions.forEach((q, idx) => {
+            const ans = userAnswers[idx];
+            html += `<div class="question-box"><h4>Câu ${idx + 1}: ${q.q}</h4>`;
+            if (q.type === 'P1') {
+                q.options.forEach(opt => {
+                    let cls = '';
+                    if (opt.id === q.correct) cls = 'correct-txt';
+                    else if (ans === opt.id) cls = 'wrong-txt';
+                    html += `<div class="${cls}">${opt.id}. ${opt.text} ${opt.id === q.correct ? '✓' : (ans === opt.id ? '✗' : '')}</div>`;
+                });
+            } else if (q.type === 'P2') {
+                q.items.forEach((item, i) => {
+                    const u = (ans || {})[i] || 'Chưa làm';
+                    const isCorr = u === item.ans;
+                    html += `<div>- ${item.text}: <span class="${isCorr ? 'correct-txt' : 'wrong-txt'}">${u}</span> (Đ/A: ${item.ans})</div>`;
+                });
+            } else if (q.type === 'P3') {
+                const u = ans || 'Trống';
+                const isCorr = u.replace(',', '.') === q.correct;
+                html += `<div>Trả lời: <span class="${isCorr ? 'correct-txt' : 'wrong-txt'}">${u}</span> (Đ/A: ${q.correct})</div>`;
+            } else if (q.type === 'P4') {
+                q.slots.forEach((s, i) => {
+                    const u = (ans || [])[i] || 'Trống';
+                    const isCorr = u === s.correct;
+                    html += `<div>Vị trí (${i+1}): <span class="${isCorr ? 'correct-txt' : 'wrong-txt'}">${u}</span> ${!isCorr ? '<span class="correction">-> '+s.correct+'</span>' : '✓'}</div>`;
+                });
+            }
+            html += `</div>`;
+        });
+        area.innerHTML = html;
+    };
+</script>
+</body>
+</html>
